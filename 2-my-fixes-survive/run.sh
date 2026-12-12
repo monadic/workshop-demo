@@ -112,7 +112,8 @@ step_4() {
 
 step_5() {
   say "Keep the review, and make it a gate."
-  explain "This is the step 3 comparison with two flags. --exit-code makes it exit 1 when anything changed, so CI stops for a review. --out writes the review to work/review.json."
+  explain "This is the step 3 comparison with two flags. --exit-code makes it exit 1 when anything changed, so CI stops for a review. --out writes the review to work/review.json, and never overwrites an earlier record, so rm removes the last one first."
+  show rm -f "$WORK/review.json"
   show_refusal cub config diff app-committed.yaml app-regenerated.yaml --exit-code --out "$WORK/review.json"
   explain "grep pulls the main parts out of that record."
   show grep -e '"sha256"' -e '"changed"' -e '"path"' "$WORK/review.json"

@@ -58,11 +58,12 @@ Look for one changed field, the probe. That is the change you asked for, and not
 
 ```sh
 mkdir -p work
+rm -f work/review.json
 cub config diff app-committed.yaml app-regenerated.yaml --exit-code --out work/review.json
 grep -e '"sha256"' -e '"changed"' -e '"path"' work/review.json
 ```
 
-The diff exits 1 because fields changed, which is what stops a build. Look for two `sha256` lines, which pin the record to these exact files, and one `path` line for each field that changed.
+`--out` never overwrites an earlier record, so `rm` removes the last one first. The diff exits 1 because fields changed, which is what stops a build. Exit 2 means the diff could not run, for example because the record was already there. Look for two `sha256` lines, which pin the record to these exact files, and one `path` line for each field that changed.
 
 **6. With ConfigHub, let it remember your fixes.** Step 4 was you, putting your fixes back by hand, and it will happen again next week. Log in with `cub auth login` first.
 

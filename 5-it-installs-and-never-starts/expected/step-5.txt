@@ -1,22 +1,41 @@
 
 So ask the Catalog what it reviewed instead for MySQL.
 
-    The Catalog's successor for MySQL is the operator from Oracle's own MySQL 
-    team. Render it with --include-crds, because helm leaves a chart's CRDs out 
-    of a template render unless you ask for them.
+    curl downloads the Catalog's listing for its reviewed successor, the 
+    operator from Oracle's own MySQL team, and grep shows the package the 
+    Catalog keeps of it, pinned by digest.
 
-$ helm template shop-db mysql-operator --repo https://mysql.github.io/mysql-operator/ --version 2.3.1 --namespace shop --include-crds > work/successor.yaml
+$ curl -s -o work/listing.json https://confighub.github.io/helm-expt/site/listings/mysql-mysql-operator-2-3-0-default.json
 
-    The same two checks.
+$ grep -m 1 -o '"sourcePackageRef": "[^"]*"' work/listing.json
+"sourcePackageRef": "oci://ghcr.io/confighub/workshop-packages/mysql-operator:v2.3.0@sha256:1b5b4cd74ac616c2b8e60f6e95fd439294ebc0898f027c5ec451f55162e93aa6"
 
-$ cub config check work/successor.yaml --images
+    oras pulls that package, anonymously. It holds the objects the Catalog 
+    rendered and reviewed, CRDs included. oras skips the package's config, 
+    which nothing here needs.
 
-Config: successor
+$ oras pull ghcr.io/confighub/workshop-packages/mysql-operator:v2.3.0@sha256:1b5b4cd74ac616c2b8e60f6e95fd439294ebc0898f027c5ec451f55162e93aa6 -o work/successor
+Downloading 1b5b4cd74ac6 application/vnd.oci.image.manifest.v1+json
+Processing  1b5b4cd74ac6 application/vnd.oci.image.manifest.v1+json
+Skipped     8d350c610f69 application/vnd.confighub.installer.package.config.v1+json
+Downloading 1c8012a0dc83 package.tgz
+Downloaded  1c8012a0dc83 package.tgz
+Downloaded  1b5b4cd74ac6 application/vnd.oci.image.manifest.v1+json
+Skipped pulling layers without file name in "org.opencontainers.image.title"
+Use 'oras copy ghcr.io/confighub/workshop-packages/mysql-operator:v2.3.0@sha256:1b5b4cd74ac616c2b8e60f6e95fd439294ebc0898f027c5ec451f55162e93aa6 --to-oci-layout <layout-dir>' to pull all layers.
+
+$ tar -xzf work/successor/package.tgz -C work/successor
+
+    The same check as step 3.
+
+$ cub config check work/successor/bases/default/upstream.yaml --images
+
+Config: upstream
 Inspecting local Kubernetes objects (static, no infrastructure)
 
 Installs
   13 objects: 1 ClusterKopfPeering, 3 ClusterRole, 1 ClusterRoleBinding, 5 CustomResourceDefinition, 1 Deployment, 1 Service, 1 ServiceAccount
-  namespaces that must already exist: shop
+  namespaces that must already exist: mysql-operator
 
 Lifecycle work
   [NOTE] CRDs: 5 (apply and establish before any custom resource)
@@ -25,7 +44,7 @@ Lifecycle work
   [PASS] admission webhooks needing a certificate: 0
   [PASS] images tagged latest or not tagged: 0
   [PASS] images that pull anonymously: 1 of 1
-         resolves container-registry.oracle.com/mysql/community-operator:26.10.0-2.3.1 -> sha256:a3291f215b15f07d822917569d89965fa0e442ffff71e855355a371076854f69
+         resolves container-registry.oracle.com/mysql/community-operator:26.7.0-2.3.0 -> sha256:01ecaa57bf952850ff9ffd7caeb231a9c3335764fdb12488f132ea4605d8f364
          1 image is named by tag. Pin with name@digest to keep the bytes checked here.
 
 Schema

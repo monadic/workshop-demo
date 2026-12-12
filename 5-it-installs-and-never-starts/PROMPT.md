@@ -45,9 +45,10 @@ names. Then stop and wait for me to say "next".
    https://raw.githubusercontent.com/confighub/helm-expt/main/runs/bitnami-source-fetch/all-originals-receipt.json
    Read it. Which charts are affected, and what does it say about the images that are
    still there?
-5. Find what the Workshop Catalog reviewed for MySQL instead, render it, and run the
-   same check. Remember that helm leaves a chart's CRDs out of a template render unless
-   you ask for them. What would the move cost me?
+5. Find what the Workshop Catalog reviewed for MySQL instead, get the objects it
+   reviewed, and run the same check. The upstream chart repository may no longer serve
+   that version, so look in the listing for the copy the Catalog keeps. Make sure the
+   CRDs are included. What would the move cost me?
 
 After step 5, show me how to use the new strict image check on a render from my own
 repository. Give me this command with the placeholders left clear, and explain its
@@ -76,7 +77,7 @@ Start the script with `./run.sh`, with the dot and the slash. It pauses before e
 | 2 | `mkdir -p work` then `helm template shop-db oci://registry-1.docker.io/bitnamicharts/mysql --version 14.0.3 --namespace shop -f values.yaml > work/mysql.yaml` then `cub config check work/mysql.yaml` | `./run.sh 2` |
 | 3 | `cub config check work/mysql.yaml --images` | `./run.sh 3` |
 | 4 | the `curl` and `grep` commands under step 4 of the [README](README.md) | `./run.sh 4` |
-| 5 | `helm template shop-db mysql-operator --repo https://mysql.github.io/mysql-operator/ --version 2.3.1 --namespace shop --include-crds > work/successor.yaml` then `cub config check work/successor.yaml --images` | `./run.sh 5` |
+| 5 | `curl -s -o work/listing.json https://confighub.github.io/helm-expt/site/listings/mysql-mysql-operator-2-3-0-default.json` then `grep -m 1 -o '"sourcePackageRef": "[^"]*"' work/listing.json` then `oras pull ghcr.io/confighub/workshop-packages/mysql-operator:v2.3.0@sha256:1b5b4cd74ac616c2b8e60f6e95fd439294ebc0898f027c5ec451f55162e93aa6 -o work/successor` then `tar -xzf work/successor/package.tgz -C work/successor` then `cub config check work/successor/bases/default/upstream.yaml --images` | `./run.sh 5` |
 | 6 | `DEMO_CLUSTER=1 ./run.sh 6`, which is the only way to run it | `./run.sh 6` |
 
 Step 6 is the command line only. It installs the broken chart on a throwaway cluster, and the assistant is told not to install anything.

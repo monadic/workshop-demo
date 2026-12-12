@@ -25,7 +25,7 @@ $ grep -m 3 -o -E '"(name|version|base)": "[^"]*"' work/listing.json
     And the exact package the Catalog reviewed, pinned by digest.
 
 $ grep -m 1 -o '"sourcePackageRef": "[^"]*"' work/listing.json
-"sourcePackageRef": "oci://europe-west1-docker.pkg.dev/nth-fort-499605-q5/helm-expt/cloudpirates-redis:0.34.11@sha256:ed4ebe13040d1fe9c079ef6b94497cda40598bcb484789db115001f6aadcc4eb"
+"sourcePackageRef": "oci://ghcr.io/confighub/workshop-packages/cloudpirates-redis:v0.34.11@sha256:71421fdfe6d7fd137c7014449150967d2ba6278927749786c95367e408fbfb6e"
 
     Look for cloudpirates/redis 0.34.11 with the base reuse-existing-secret, 
     and the reviewed package pinned by digest. values-successor.yaml in this 
