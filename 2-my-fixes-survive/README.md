@@ -74,11 +74,11 @@ export DEMO_SPACE=my-workshop-space
 cub space create "$DEMO_SPACE"
 cub unit create --space "$DEMO_SPACE" shop-web-generated app-generated.yaml
 cub unit create --space "$DEMO_SPACE" shop-web --upstream-unit shop-web-generated --upstream-space "$DEMO_SPACE"
-cub unit update --space "$DEMO_SPACE" shop-web app-committed.yaml --protect --change-desc "my three hand fixes"
+cub unit update --space "$DEMO_SPACE" shop-web app-committed.yaml --guard Override=Upstream --change-desc "my three hand fixes"
 cub revision list --space "$DEMO_SPACE" shop-web
 ```
 
-The assistant's output lives in one Unit and your copy is cloned from it. `--protect` records the paths changed by your three fixes as local overrides. A plain update records a revision but does not newly protect those paths from a competing upstream edit.
+The assistant's output lives in one Unit and your copy is cloned from it. `--guard Override=Upstream` records a guard on the paths your three fixes change. A later `--upgrade` does not overwrite a guarded path, and it reports any upstream change it withheld. A plain update records a revision but does not guard those paths from a competing upstream edit. `--guard` replaces `--protect`, which cub now reports as deprecated and which records the same guard.
 
 **7. Let the assistant rewrite it again.** Today's rewrite lands in the assistant's Unit, and one command brings it into yours.
 
@@ -125,9 +125,13 @@ not recovered historical configuration. This test did not deploy the application
 or exercise a same-field conflict.
 
 A [same-field follow-up](expected/invoice-protection/receipt.json) changed upstream
-replicas from 2 to 5 while the downstream choice was 4. Without `--protect`, the
-upgrade returned success and wrote 5. With `--protect` when recording the local
-edits, it kept 4 and added the new probe. The other five edits survived both runs.
-Protection means retaining the local choice; this is not a promise of a conflict
-dialog or a general-purpose semantic merge. Review intended upstream changes to
-protected fields before deciding whether to change the local override.
+replicas from 2 to 5 while the downstream choice was 4. It was run on
+hub.confighub.com on 2026-12-12, with cub v0.11.33 against server v0.11.39. Without
+a guard, the upgrade returned success and wrote 5. With `--guard Override=Upstream`
+when recording the local edits, the upgrade kept 4, added the new probe, and reported
+`Withheld 1 change` for `spec.replicas` with the command that applies it. With the
+same guard and `--clearance Override=Upstream` on the upgrade, it took 5 on purpose.
+The other five edits survived every run. A guard means retaining the local choice;
+this is not a promise of a conflict dialog or a general-purpose semantic merge.
+Review a withheld upstream change before deciding whether to clear it. The same
+results were observed with `--protect` on a local v0.5.1 server on 2026-09-23.

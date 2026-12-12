@@ -5,35 +5,35 @@ Step 4 was you, putting your fixes back by hand. It will happen again next week.
     keep configuration. It fails if that name already exists, so this demo 
     never replaces a Space.
 
-$ cub space create workshop-demo-shop
-Successfully created space workshop-demo-shop (f882971c-39c3-4f9f-8b61-0700b38a1a26)
+$ cub space create workshop-demo-shop-guard
+Successfully created space workshop-demo-shop-guard (33d12c6d-9cd1-4476-ae38-688e197accda)
 
     cub unit create stores a file as a Unit. This one is what the assistant 
     wrote two weeks ago, before you touched it. The assistant owns this Unit.
 
-$ cub unit create --space workshop-demo-shop shop-web-generated app-generated.yaml
-Successfully created unit shop-web-generated (91c1b188-dfa5-4f2e-a637-4fe1d501e4c0)
+$ cub unit create --space workshop-demo-shop-guard shop-web-generated app-generated.yaml
+Successfully created unit shop-web-generated (a9807cd7-0687-4f69-9a4e-03619f0d3333)
 
     This makes your own copy, cloned from the assistant's. ConfigHub keeps the 
     link between the two.
 
-$ cub unit create --space workshop-demo-shop shop-web --upstream-unit shop-web-generated --upstream-space workshop-demo-shop
-Successfully created unit shop-web (c33f725a-e57f-4951-859b-6071aff4686a)
+$ cub unit create --space workshop-demo-shop-guard shop-web --upstream-unit shop-web-generated --upstream-space workshop-demo-shop-guard
+Successfully created unit shop-web (ff1b8bd9-19c2-4462-9495-958e1de6a543)
 
-    cub unit update puts the file you are running into your copy. --protect 
-    records your three fixes as protected local overrides, including when 
-    upstream later changes the same fields.
+    cub unit update puts the file you are running into your copy. --guard 
+    Override=Upstream records a guard on the paths your three fixes change, so 
+    a later upgrade from the assistant's Unit does not overwrite them, even 
+    when upstream changes the same fields.
 
-$ cub unit update --space workshop-demo-shop shop-web app-committed.yaml --protect --change-desc "my three hand fixes"
-Flag --protect has been deprecated, use --guard Override=Upstream, or Override=External for a unit with no upstream unit, with --clearance for it; --protect records that guard on each unit
-Successfully updated unit shop-web (c33f725a-e57f-4951-859b-6071aff4686a)
+$ cub unit update --space workshop-demo-shop-guard shop-web app-committed.yaml --guard Override=Upstream --change-desc "my three hand fixes"
+Successfully updated unit shop-web (ff1b8bd9-19c2-4462-9495-958e1de6a543)
 
     cub revision list shows the history of your copy.
 
-$ cub revision list --space workshop-demo-shop shop-web
+$ cub revision list --space workshop-demo-shop-guard shop-web
 NUM    UNIT        SOURCE        CHANGESET    CHANGEORDERS    TAGS    DESCRIPTION
 3      shop-web    UpdateUnit                                         my three hand fixes
-2      shop-web    CloneUnit                                          Cloned from f882971c-39c3-4f9f-8b61-0700b38a1a2...
+2      shop-web    CloneUnit                                          Cloned from 33d12c6d-9cd1-4476-ae38-688e197accd...
 1      shop-web    CloneUnit                                          Empty revision preceding the unit's first content
 
     Look for the top line, your three hand fixes, with your description on it. 
