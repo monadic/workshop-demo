@@ -1,29 +1,34 @@
 {
-  "kind": "ConfigHubProtectedOverrideObservation",
-  "cubClient": "v0.5.3",
-  "serverVersion": "v0.5.1",
-  "server": "http://localhost:32180",
+  "kind": "ConfigHubGuardedOverrideObservation",
+  "cubClient": "v0.11.33",
+  "serverVersion": "v0.11.39",
+  "server": "https://hub.confighub.com",
+  "observedOn": "2026-12-12",
+  "guard": "Override=Upstream",
+  "supersedes": "The 2026-09-23 --protect observation on a local v0.5.1 server, in this file's git history. --protect is deprecated and records this same guard.",
   "baseline": "../invoice-preservation/upstream-before.yaml",
   "localEdits": "../invoice-preservation/downstream-before.yaml",
-  "expectedProtected": "../invoice-preservation/expected-downstream-after.yaml",
+  "expectedGuarded": "../invoice-preservation/expected-downstream-after.yaml",
   "upstreamBaselineSynthetic": true,
   "cases": [
     {
-      "protected": false,
-      "space": "workshop-conflict-7c60cbb178",
-      "startedAt": "2026-09-23T16:08:55.058437+00:00",
-      "finishedAt": "2026-09-23T16:08:55.783425+00:00",
+      "case": "unguarded",
+      "guarded": false,
+      "cleared": false,
+      "space": "workshop-unguarded-58a42a1e0d",
+      "startedAt": "2026-12-12T18:21:34.304543+00:00",
+      "finishedAt": "2026-12-12T18:21:41.250312+00:00",
       "commands": [
         [
           "space",
           "create",
-          "workshop-conflict-7c60cbb178"
+          "workshop-unguarded-58a42a1e0d"
         ],
         [
           "unit",
           "create",
           "--space",
-          "workshop-conflict-7c60cbb178",
+          "workshop-unguarded-58a42a1e0d",
           "invoice-generated",
           "upstream-before.yaml"
         ],
@@ -31,18 +36,18 @@
           "unit",
           "create",
           "--space",
-          "workshop-conflict-7c60cbb178",
+          "workshop-unguarded-58a42a1e0d",
           "invoice-retained",
           "--upstream-unit",
           "invoice-generated",
           "--upstream-space",
-          "workshop-conflict-7c60cbb178"
+          "workshop-unguarded-58a42a1e0d"
         ],
         [
           "unit",
           "update",
           "--space",
-          "workshop-conflict-7c60cbb178",
+          "workshop-unguarded-58a42a1e0d",
           "invoice-retained",
           "downstream-before.yaml",
           "--change-desc",
@@ -52,7 +57,7 @@
           "unit",
           "update",
           "--space",
-          "workshop-conflict-7c60cbb178",
+          "workshop-unguarded-58a42a1e0d",
           "invoice-generated",
           "upstream-after.yaml",
           "--change-desc",
@@ -62,7 +67,7 @@
           "unit",
           "update",
           "--space",
-          "workshop-conflict-7c60cbb178",
+          "workshop-unguarded-58a42a1e0d",
           "invoice-retained",
           "--upgrade"
         ],
@@ -70,7 +75,7 @@
           "unit",
           "data",
           "--space",
-          "workshop-conflict-7c60cbb178",
+          "workshop-unguarded-58a42a1e0d",
           "invoice-retained"
         ]
       ],
@@ -83,24 +88,28 @@
         0,
         0
       ],
-      "replicasAfter": 5
+      "upgradeOutput": "Successfully updated unit invoice-retained (be18a11d-9c33-46f6-8b91-580309ff06ba)",
+      "replicasAfter": 5,
+      "result": "unguarded-after.yaml"
     },
     {
-      "protected": true,
-      "space": "workshop-protect-7bf0f4e540",
-      "startedAt": "2026-09-23T16:09:31.620486+00:00",
-      "finishedAt": "2026-09-23T16:09:32.374979+00:00",
+      "case": "guarded",
+      "guarded": true,
+      "cleared": false,
+      "space": "workshop-guard-d91e44e8fd",
+      "startedAt": "2026-12-12T18:21:41.667123+00:00",
+      "finishedAt": "2026-12-12T18:21:48.767435+00:00",
       "commands": [
         [
           "space",
           "create",
-          "workshop-protect-7bf0f4e540"
+          "workshop-guard-d91e44e8fd"
         ],
         [
           "unit",
           "create",
           "--space",
-          "workshop-protect-7bf0f4e540",
+          "workshop-guard-d91e44e8fd",
           "invoice-generated",
           "upstream-before.yaml"
         ],
@@ -108,29 +117,30 @@
           "unit",
           "create",
           "--space",
-          "workshop-protect-7bf0f4e540",
+          "workshop-guard-d91e44e8fd",
           "invoice-retained",
           "--upstream-unit",
           "invoice-generated",
           "--upstream-space",
-          "workshop-protect-7bf0f4e540"
+          "workshop-guard-d91e44e8fd"
         ],
         [
           "unit",
           "update",
           "--space",
-          "workshop-protect-7bf0f4e540",
+          "workshop-guard-d91e44e8fd",
           "invoice-retained",
           "downstream-before.yaml",
-          "--protect",
+          "--guard",
+          "Override=Upstream",
           "--change-desc",
-          "protect six reviewed local edits"
+          "guard six reviewed local edits"
         ],
         [
           "unit",
           "update",
           "--space",
-          "workshop-protect-7bf0f4e540",
+          "workshop-guard-d91e44e8fd",
           "invoice-generated",
           "upstream-after.yaml",
           "--change-desc",
@@ -140,7 +150,7 @@
           "unit",
           "update",
           "--space",
-          "workshop-protect-7bf0f4e540",
+          "workshop-guard-d91e44e8fd",
           "invoice-retained",
           "--upgrade"
         ],
@@ -148,7 +158,7 @@
           "unit",
           "data",
           "--space",
-          "workshop-protect-7bf0f4e540",
+          "workshop-guard-d91e44e8fd",
           "invoice-retained"
         ]
       ],
@@ -161,13 +171,101 @@
         0,
         0
       ],
-      "replicasAfter": 4
+      "upgradeOutput": "Successfully updated unit invoice-retained (3da4764e-a9ed-4e99-b7a4-43f367900309)\n\nWithheld 1 change on unit invoice-retained:\nREASON     RESOURCE               PATH             CHANGE\nGuarded    billing/invoice-api    spec.replicas    Update 5\nApply them with: cub unit conflicts --space workshop-guard-d91e44e8fd invoice-retained --apply --clearance \"Override=Upstream\"",
+      "replicasAfter": 4,
+      "result": "guarded-after.yaml"
+    },
+    {
+      "case": "cleared",
+      "guarded": true,
+      "cleared": true,
+      "space": "workshop-clearance-427eaf330a",
+      "startedAt": "2026-12-12T18:21:49.195905+00:00",
+      "finishedAt": "2026-12-12T18:21:56.398068+00:00",
+      "commands": [
+        [
+          "space",
+          "create",
+          "workshop-clearance-427eaf330a"
+        ],
+        [
+          "unit",
+          "create",
+          "--space",
+          "workshop-clearance-427eaf330a",
+          "invoice-generated",
+          "upstream-before.yaml"
+        ],
+        [
+          "unit",
+          "create",
+          "--space",
+          "workshop-clearance-427eaf330a",
+          "invoice-retained",
+          "--upstream-unit",
+          "invoice-generated",
+          "--upstream-space",
+          "workshop-clearance-427eaf330a"
+        ],
+        [
+          "unit",
+          "update",
+          "--space",
+          "workshop-clearance-427eaf330a",
+          "invoice-retained",
+          "downstream-before.yaml",
+          "--guard",
+          "Override=Upstream",
+          "--change-desc",
+          "guard six reviewed local edits"
+        ],
+        [
+          "unit",
+          "update",
+          "--space",
+          "workshop-clearance-427eaf330a",
+          "invoice-generated",
+          "upstream-after.yaml",
+          "--change-desc",
+          "upstream replicas five plus liveness probe"
+        ],
+        [
+          "unit",
+          "update",
+          "--space",
+          "workshop-clearance-427eaf330a",
+          "invoice-retained",
+          "--upgrade",
+          "--clearance",
+          "Override=Upstream"
+        ],
+        [
+          "unit",
+          "data",
+          "--space",
+          "workshop-clearance-427eaf330a",
+          "invoice-retained"
+        ]
+      ],
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "upgradeOutput": "Successfully updated unit invoice-retained (9f6b4992-7767-4330-80c6-56e08b698019)",
+      "replicasAfter": 5,
+      "result": "cleared-after.yaml"
     }
   ],
   "files": {
     "upstream-after.yaml": "bcdc44a86c3455e25967b8687662c7084a970fa5c7bc09744bb9721eef41f8dd",
-    "unprotected-after.yaml": "f08a7cd2f314cfa70d0c4e95dc4ca11325f708782ac3eb83810ecea389dade5a",
-    "protected-after.yaml": "0a55e0a5d06739518957df20bc1e950d7d8f380096e270293acb31e5eed89a6c",
+    "unguarded-after.yaml": "f08a7cd2f314cfa70d0c4e95dc4ca11325f708782ac3eb83810ecea389dade5a",
+    "guarded-after.yaml": "0a55e0a5d06739518957df20bc1e950d7d8f380096e270293acb31e5eed89a6c",
+    "cleared-after.yaml": "f08a7cd2f314cfa70d0c4e95dc4ca11325f708782ac3eb83810ecea389dade5a",
     "../invoice-preservation/upstream-before.yaml": "8e8c92dfcc4929d50e3c3cc2468946902ea7d1c68b3a71aa7ac53e6a98384364",
     "../invoice-preservation/downstream-before.yaml": "1958a91b574dea51a7b128460f41fd0f356183823bde5573bdadc4bde64e91b1",
     "../invoice-preservation/expected-downstream-after.yaml": "91a3233ad1cf5d55d3b53d9b3545c40cfc03177ed007eb76cf6e753b09ac5680"

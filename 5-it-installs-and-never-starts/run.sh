@@ -6,7 +6,10 @@
 source "$(dirname "$0")/../lib/demo.sh"
 
 OLD=(oci://registry-1.docker.io/bitnamicharts/mysql --version 14.0.3)
-SUCCESSOR=(mysql-operator --repo https://mysql.github.io/mysql-operator/ --version 2.3.1)
+# The Catalog's reviewed successor, from the Catalog's own copy pinned by digest. The upstream
+# chart repository serves only its newest release, so a pinned upstream version stops resolving.
+SUCCESSOR_LISTING="https://confighub.github.io/helm-expt/site/listings/mysql-mysql-operator-2-3-0-default.json"
+SUCCESSOR="ghcr.io/confighub/workshop-packages/mysql-operator:v2.3.0@sha256:1b5b4cd74ac616c2b8e60f6e95fd439294ebc0898f027c5ec451f55162e93aa6"
 RECEIPT="https://raw.githubusercontent.com/confighub/helm-expt/main/runs/bitnami-source-fetch/all-originals-receipt.json"
 CLUSTER="workshop-demo-trial"
 
@@ -53,10 +56,14 @@ step_4() {
 
 step_5() {
   say "So ask the Catalog what it reviewed instead for MySQL."
-  explain "The Catalog's successor for MySQL is the operator from Oracle's own MySQL team. Render it with --include-crds, because helm leaves a chart's CRDs out of a template render unless you ask for them."
-  show_into "$WORK/successor.yaml" helm template shop-db "${SUCCESSOR[@]}" --namespace shop --include-crds
-  explain "The same two checks."
-  show cub config check "$WORK/successor.yaml" --images
+  explain "curl downloads the Catalog's listing for its reviewed successor, the operator from Oracle's own MySQL team, and grep shows the package the Catalog keeps of it, pinned by digest."
+  show curl -s -o "$WORK/listing.json" "$SUCCESSOR_LISTING"
+  show grep -m 1 -o "\"sourcePackageRef\": \"[^\"]*\"" "$WORK/listing.json"
+  explain "oras pulls that package, anonymously. It holds the objects the Catalog rendered and reviewed, CRDs included. oras skips the package's config, which nothing here needs."
+  show oras pull "$SUCCESSOR" -o "$WORK/successor"
+  show tar -xzf "$WORK/successor/package.tgz" -C "$WORK/successor"
+  explain "The same check as step 3."
+  show cub config check "$WORK/successor/bases/default/upstream.yaml" --images
   look "the images pull, and the CRDs line names five. A chart is worth nothing if its images are gone, and this is the check that says so before you install. The move is real work: this is an operator, so the shop then needs a custom resource of its own."
 }
 

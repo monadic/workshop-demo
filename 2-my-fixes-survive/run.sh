@@ -112,7 +112,8 @@ step_4() {
 
 step_5() {
   say "Keep the review, and make it a gate."
-  explain "This is the step 3 comparison with two flags. --exit-code makes it exit 1 when anything changed, so CI stops for a review. --out writes the review to work/review.json."
+  explain "This is the step 3 comparison with two flags. --exit-code makes it exit 1 when anything changed, so CI stops for a review. --out writes the review to work/review.json, and never overwrites an earlier record, so rm removes the last one first."
+  show rm -f "$WORK/review.json"
   show_refusal cub config diff app-committed.yaml app-regenerated.yaml --exit-code --out "$WORK/review.json"
   explain "grep pulls the main parts out of that record."
   show grep -e '"sha256"' -e '"changed"' -e '"path"' "$WORK/review.json"
@@ -135,8 +136,8 @@ step_6() {
   show hub unit create --space "$SPACE" shop-web-generated app-generated.yaml
   explain "This makes your own copy, cloned from the assistant's. ConfigHub keeps the link between the two."
   show hub unit create --space "$SPACE" shop-web --upstream-unit shop-web-generated --upstream-space "$SPACE"
-  explain "cub unit update puts the file you are running into your copy. --protect records your three fixes as protected local overrides, including when upstream later changes the same fields."
-  show hub unit update --space "$SPACE" shop-web app-committed.yaml --protect --change-desc "my three hand fixes"
+  explain "cub unit update puts the file you are running into your copy. --guard Override=Upstream records a guard on the paths your three fixes change, so a later upgrade from the assistant's Unit does not overwrite them, even when upstream changes the same fields."
+  show hub unit update --space "$SPACE" shop-web app-committed.yaml --guard Override=Upstream --change-desc "my three hand fixes"
   explain "cub revision list shows the history of your copy."
   show hub revision list --space "$SPACE" shop-web
   look "the top line, your three hand fixes, with your description on it. Under it is the copy cloned from what the assistant wrote. ConfigHub now knows which edits are yours."

@@ -4,19 +4,19 @@ Today the assistant rewrites the file, exactly as in step 2. This time it lands 
     cub unit update replaces the assistant's Unit with today's rewrite, the one 
     that adds the probe and undoes your fixes.
 
-$ cub unit update --space workshop-demo-shop shop-web-generated app-regenerated.yaml --change-desc "add a readiness probe"
-Successfully updated unit shop-web-generated (166d8c91-49fe-4dba-a698-8042171f641a)
+$ cub unit update --space workshop-demo-shop-guard shop-web-generated app-regenerated.yaml --change-desc "add a readiness probe"
+Successfully updated unit shop-web-generated (a9807cd7-0687-4f69-9a4e-03619f0d3333)
 
     --upgrade brings the assistant's changes into your copy. ConfigHub merges 
     them with the edits it recorded for you, field by field.
 
-$ cub unit update --space workshop-demo-shop shop-web --upgrade
-Successfully updated unit shop-web (6cb26dcc-fed9-461c-a21c-79effa547798)
+$ cub unit update --space workshop-demo-shop-guard shop-web --upgrade
+Successfully updated unit shop-web (ff1b8bd9-19c2-4462-9495-958e1de6a543)
 
     cub unit data prints your copy as it now stands, into 
     work/from-confighub.yaml.
 
-$ cub unit data --space workshop-demo-shop shop-web > work/from-confighub.yaml
+$ cub unit data --space workshop-demo-shop-guard shop-web > work/from-confighub.yaml
 
     This is the step 4 comparison again. The file on the right came out of 
     ConfigHub, and nobody edited it by hand.

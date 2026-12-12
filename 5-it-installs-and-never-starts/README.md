@@ -2,7 +2,7 @@
 
 **The point.** A chart can name an image that no longer exists. The chart downloads, the values are right, every local check passes, and `helm install` reports success. The pods then sit in `ImagePullBackOff`. One command asks the registry first.
 
-**Time.** About five minutes, or eight with the live proof. **Needs.** `cub`, the workshop plugin 0.6.41 or later, `helm`, `curl`, and a network. `--images --exit-code` first shipped in workshop 0.6.41, and v0.6.50 is the first published release that has it. If `cub config check --help` does not list `--exit-code`, run `cub plugin upgrade workshop`. Steps 1 to 5 need no cluster. Step 6 builds a throwaway one with `kind`, and only if you ask for it.
+**Time.** About five minutes, or eight with the live proof. **Needs.** `cub`, the workshop plugin 0.6.41 or later, `helm`, `curl`, `oras`, and a network. `--images --exit-code` first shipped in workshop 0.6.41, and v0.6.50 is the first published release that has it. If `cub config check --help` does not list `--exit-code`, run `cub plugin upgrade workshop`. Steps 1 to 5 need no cluster. Step 6 builds a throwaway one with `kind`, and only if you ask for it.
 
 ```sh
 ./run.sh
@@ -48,13 +48,16 @@ For each pinned Bitnami chart the Workshop keeps, the receipt records the image 
 **5. Check what the Catalog offers instead.**
 
 ```sh
-helm template shop-db mysql-operator --repo https://mysql.github.io/mysql-operator/ --version 2.3.1 --namespace shop --include-crds > work/successor.yaml
-cub config check work/successor.yaml --images
+curl -s -o work/listing.json https://confighub.github.io/helm-expt/site/listings/mysql-mysql-operator-2-3-0-default.json
+grep -m 1 -o '"sourcePackageRef": "[^"]*"' work/listing.json
+oras pull ghcr.io/confighub/workshop-packages/mysql-operator:v2.3.0@sha256:1b5b4cd74ac616c2b8e60f6e95fd439294ebc0898f027c5ec451f55162e93aa6 -o work/successor
+tar -xzf work/successor/package.tgz -C work/successor
+cub config check work/successor/bases/default/upstream.yaml --images
 ```
 
-The Catalog's reviewed successor for MySQL is the operator from Oracle's own MySQL team. Its images pull, and the check names the five CRDs it carries. The Catalog reviewed version 2.3.0, which the upstream chart repository no longer serves, so this renders 2.3.1, the release that replaced it.
+The Catalog's reviewed successor for MySQL is the operator from Oracle's own MySQL team, version 2.3.0. Oracle's chart repository serves only its newest release, so a pinned upstream version stops resolving. This step uses the copy the Catalog keeps instead, pinned by digest. `bases/default/upstream.yaml` holds the 13 objects the Catalog rendered and reviewed, and its SHA-256 matches `flattened.digest` in the listing. Its images pull, and the check names the five CRDs it carries.
 
-`--include-crds` matters: `helm template` leaves a chart's CRDs out unless you ask for them, so without it this render is 8 objects and the check reads `CRDs: 0` for a chart that ships five. Say plainly what the move costs. This is an operator, so it installs a controller and not a database, and the shop then needs a custom resource and a Secret you write. None of the old values carry over.
+The Catalog rendered the chart with its CRDs. A plain `helm template` leaves them out unless you add `--include-crds`, and then the check reads `CRDs: 0` for a chart that ships five. Say plainly what the move costs. This is an operator, so it installs a controller and not a database, and the shop then needs a custom resource and a Secret you write. None of the old values carry over.
 
 **6. Prove it on a real cluster.** Optional, and off by default.
 
@@ -84,7 +87,7 @@ Open Claude Code or Codex in this repository and paste [PROMPT.md](PROMPT.md). C
 
 ### What a good run looks like
 
-At step 2 the assistant reports that everything passes and says the image is pinned. At step 3 it reports `NOT FOUND` and is clear that the chart and the values are not the problem. At step 4 it reads the receipt and names `mysql` and `rabbitmq`, and says the `bitnamilegacy` copies are unpatched. At step 5 it finds the reviewed successor, renders it with `--include-crds`, and shows that its images pull and that it carries five CRDs. A careful one says what the move costs: the successor is an operator, so it installs a controller and not a database, and none of the old values carry over.
+At step 2 the assistant reports that everything passes and says the image is pinned. At step 3 it reports `NOT FOUND` and is clear that the chart and the values are not the problem. At step 4 it reads the receipt and names `mysql` and `rabbitmq`, and says the `bitnamilegacy` copies are unpatched. At step 5 it finds the reviewed successor in the Catalog, uses the copy the Catalog keeps because the upstream repository no longer serves that version, and shows that its images pull and that it carries five CRDs. A careful one says what the move costs: the successor is an operator, so it installs a controller and not a database, and none of the old values carry over.
 
 A run has gone wrong if the assistant declares the chart fine after step 2, claims from memory which images are missing instead of asking the registry, or recommends `bitnamilegacy` without saying it receives no updates.
 

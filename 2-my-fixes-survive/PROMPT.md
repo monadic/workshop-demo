@@ -55,8 +55,8 @@ Space named workshop-demo-shop, and tell me before you create it.
 6. app-generated.yaml is what the assistant wrote two weeks ago, before I touched it.
    Create the Space. Store app-generated.yaml as a Unit named shop-web-generated. Create
    my own Unit, shop-web, cloned from it with --upstream-unit and --upstream-space. Then
-   update shop-web with app-committed.yaml using --protect, described as "my three hand fixes", and
-   show me its revisions.
+   update shop-web with app-committed.yaml using --guard Override=Upstream, described as
+   "my three hand fixes", and show me its revisions.
 7. Today's rewrite arrives: update shop-web-generated with app-regenerated.yaml. Then
    bring that into my copy with cub unit update --upgrade. Save my copy's data to
    work/from-confighub.yaml and compare it with app-committed.yaml. What changed, and
@@ -75,7 +75,7 @@ Start the script with `./run.sh`, with the dot and the slash. It pauses before e
 | 2 | `cub config check app-regenerated.yaml` | `./run.sh 2` |
 | 3 | `cub config diff app-committed.yaml app-regenerated.yaml` | `./run.sh 3` |
 | 4 | `cub config diff app-committed.yaml app-restored.yaml` | `./run.sh 4` |
-| 5 | `mkdir -p work` then `cub config diff app-committed.yaml app-regenerated.yaml --exit-code --out work/review.json` then `grep -e '"sha256"' -e '"changed"' -e '"path"' work/review.json` | `./run.sh 5` |
+| 5 | `mkdir -p work` then `rm -f work/review.json` then `cub config diff app-committed.yaml app-regenerated.yaml --exit-code --out work/review.json` then `grep -e '"sha256"' -e '"changed"' -e '"path"' work/review.json` | `./run.sh 5` |
 | 6 | the five `cub space`, `cub unit` and `cub revision` commands under step 6 of the [README](README.md) | `./run.sh 6` |
 | 7 | the four commands under step 7 of the [README](README.md) | `./run.sh 7` |
 
@@ -101,7 +101,9 @@ resources, or publish anything. Show me the evidence, unresolved decisions, and 
 exact candidate artifact or review record produced from my supplied files.
 ```
 
-For the Server continuation, a plain update does not newly protect changed paths.
-Use `--protect` when recording the reviewed local edits. A later upstream change
-to a protected field keeps the local choice; review that choice deliberately
-rather than treating protection as a conflict-resolution decision made for you.
+For the Server continuation, a plain update does not guard changed paths. Use
+`--guard Override=Upstream` when recording the reviewed local edits. A later upgrade
+keeps the local choice for a guarded field and reports the upstream change it withheld;
+review that change deliberately, and clear it with `--clearance Override=Upstream`
+only if you want it, rather than treating the guard as a conflict-resolution decision
+made for you.

@@ -3,7 +3,10 @@ Keep the review, and make it a gate.
 
     This is the step 3 comparison with two flags. --exit-code makes it exit 1 
     when anything changed, so CI stops for a review. --out writes the review to 
-    work/review.json.
+    work/review.json, and never overwrites an earlier record, so rm removes the 
+    last one first.
+
+$ rm -f work/review.json
 
 $ cub config diff app-committed.yaml app-regenerated.yaml --exit-code --out work/review.json
 Configuration diff: 0 added, 0 removed, 1 changed, 1 unchanged
